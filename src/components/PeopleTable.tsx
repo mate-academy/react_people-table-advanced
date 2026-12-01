@@ -29,7 +29,7 @@ export const PeopleTable: React.FC<Props> = ({ people, selectedPerson }) => {
     if (sort !== field) {
       searchParams.set('sort', field);
       searchParams.delete('order');
-    } else if (sort === field && isDescending === true) {
+    } else if (isDescending === false) {
       searchParams.set('order', 'desc');
     } else {
       searchParams.delete('sort');
@@ -52,7 +52,13 @@ export const PeopleTable: React.FC<Props> = ({ people, selectedPerson }) => {
           <th>
             <span className="is-flex is-flex-wrap-nowrap">
               Name
-              <a href="#" onClick={() => handleSort('name')}>
+              <a
+                href="#"
+                onClick={event => {
+                  event.preventDefault();
+                  handleSort('name');
+                }}
+              >
                 <span className="icon">
                   <i
                     className={
@@ -71,7 +77,13 @@ export const PeopleTable: React.FC<Props> = ({ people, selectedPerson }) => {
           <th>
             <span className="is-flex is-flex-wrap-nowrap">
               Sex
-              <a href="#" onClick={() => handleSort('sex')}>
+              <a
+                href="#"
+                onClick={event => {
+                  event.preventDefault();
+                  handleSort('sex');
+                }}
+              >
                 <span className="icon">
                   <i
                     className={
@@ -90,7 +102,13 @@ export const PeopleTable: React.FC<Props> = ({ people, selectedPerson }) => {
           <th>
             <span className="is-flex is-flex-wrap-nowrap">
               Born
-              <a href="#" onClick={() => handleSort('born')}>
+              <a
+                href="#"
+                onClick={event => {
+                  event.preventDefault();
+                  handleSort('born');
+                }}
+              >
                 <span className="icon">
                   <i
                     className={
@@ -109,7 +127,13 @@ export const PeopleTable: React.FC<Props> = ({ people, selectedPerson }) => {
           <th>
             <span className="is-flex is-flex-wrap-nowrap">
               Died
-              <a href="#" onClick={() => handleSort('died')}>
+              <a
+                href="#"
+                onClick={event => {
+                  event.preventDefault();
+                  handleSort('died');
+                }}
+              >
                 <span className="icon">
                   <i
                     className={

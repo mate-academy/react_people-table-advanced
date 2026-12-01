@@ -15,15 +15,22 @@ export const PeoplePage = () => {
   const query = searchParams.get('query') || '';
   const sort = searchParams.get('sort') || '';
   const order = searchParams.get('order') || '';
+  const centuries = searchParams.getAll('centuries');
 
   const isDescending = order === 'desc' ? true : false;
 
   const visiblePeople = people.filter(person => {
-    return (
+    const personCentury = Math.ceil(person.born / 100);
+
+    const matchesQuery =
       person.name.toLowerCase().includes(query.toLowerCase()) ||
       person.motherName?.toLowerCase().includes(query.toLowerCase()) ||
-      person.fatherName?.toLowerCase().includes(query.toLowerCase())
-    );
+      person.fatherName?.toLowerCase().includes(query.toLowerCase());
+
+    const matchesCentury =
+      centuries.length === 0 || centuries.includes(String(personCentury));
+
+    return matchesQuery && matchesCentury;
   });
 
   const copyVisiblePeople = [...visiblePeople];

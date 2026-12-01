@@ -94,7 +94,6 @@ export const PeopleFilters = () => {
               className={
                 isCenturySelected('16') ? 'button mr-1 is-info' : 'button mr-1'
               }
-              href="#/people?centuries=16"
               onClick={() => handleOneCentury('16')}
             >
               16
@@ -105,7 +104,6 @@ export const PeopleFilters = () => {
               className={
                 isCenturySelected('17') ? 'button mr-1 is-info' : 'button mr-1'
               }
-              href="#/people?centuries=17"
               onClick={() => handleOneCentury('17')}
             >
               17
@@ -116,7 +114,6 @@ export const PeopleFilters = () => {
               className={
                 isCenturySelected('18') ? 'button mr-1 is-info' : 'button mr-1'
               }
-              href="#/people?centuries=18"
               onClick={() => handleOneCentury('18')}
             >
               18
@@ -127,7 +124,6 @@ export const PeopleFilters = () => {
               className={
                 isCenturySelected('19') ? 'button mr-1 is-info' : 'button mr-1'
               }
-              href="#/people?centuries=19"
               onClick={() => handleOneCentury('19')}
             >
               19
@@ -138,7 +134,6 @@ export const PeopleFilters = () => {
               className={
                 isCenturySelected('20') ? 'button mr-1 is-info' : 'button mr-1'
               }
-              href="#/people?centuries=20"
               onClick={() => handleOneCentury('20')}
             >
               20
@@ -146,14 +141,13 @@ export const PeopleFilters = () => {
           </div>
 
           <div className="level-right ml-4">
-            <a
+            <button
               data-cy="centuryALL"
               className="button is-success is-outlined"
-              href="#/people"
               onClick={handleAllCenturies}
             >
               All
-            </a>
+            </button>
           </div>
         </div>
       </div>
