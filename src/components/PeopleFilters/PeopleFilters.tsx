@@ -25,10 +25,7 @@ export const PeopleFilters = () => {
     const timeout = window.setTimeout(() => {
       navigate({
         pathname: '/people',
-        search: getSearchWith(searchParams, {
-          ...Object.fromEntries(searchParams.entries()),
-          query: query.trim() || null,
-        }),
+        search: getSearchWith(searchParams, { query: query.trim() || null }),
       });
     }, 300);
 
