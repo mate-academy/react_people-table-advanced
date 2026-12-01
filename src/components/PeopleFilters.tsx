@@ -1,16 +1,82 @@
+import { useSearchParams } from 'react-router-dom';
+
 export const PeopleFilters = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const query = searchParams.get('query') || '';
+  const allCenturies = searchParams.getAll('centuries');
+
+  const handleQueryChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const newQuery = event.target.value;
+    const newSearchParams = new URLSearchParams(searchParams);
+
+    if (newQuery) {
+      newSearchParams.set('query', newQuery);
+    } else {
+      newSearchParams.delete('query');
+    }
+
+    setSearchParams(newSearchParams);
+  };
+
+  const handleOneCentury = (century: string) => {
+    const newSearchParams = new URLSearchParams(searchParams);
+
+    if (allCenturies.includes(century)) {
+      const filteredCenturies = allCenturies.filter(item => item !== century);
+
+      newSearchParams.delete('centuries');
+
+      filteredCenturies.forEach(item => {
+        newSearchParams.append('centuries', item);
+      });
+    } else {
+      newSearchParams.append('centuries', century);
+    }
+
+    setSearchParams(newSearchParams);
+  };
+
+  const handleAllCenturies = () => {
+    const newSearchParams = new URLSearchParams(searchParams);
+
+    newSearchParams.delete('centuries');
+
+    setSearchParams(newSearchParams);
+  };
+
+  const isCenturySelected = (century: string) => {
+    if (allCenturies.includes(century)) {
+      return true;
+    } else {
+      return false;
+    }
+  };
+
+  const handleChangedSex = (sex: string) => {
+    const newSearchParams = new URLSearchParams(searchParams);
+
+    if (sex === 'm' || sex === 'f') {
+      newSearchParams.set('sex', sex);
+    } else {
+      newSearchParams.delete('sex');
+    }
+
+    setSearchParams(newSearchParams);
+  };
+
   return (
     <nav className="panel">
       <p className="panel-heading">Filters</p>
 
       <p className="panel-tabs" data-cy="SexFilter">
-        <a className="is-active" href="#/people">
+        <a className="is-active" onClick={() => handleChangedSex('')}>
           All
         </a>
-        <a className="" href="#/people?sex=m">
+        <a className="" onClick={() => handleChangedSex('m')}>
           Male
         </a>
-        <a className="" href="#/people?sex=f">
+        <a className="" onClick={() => handleChangedSex('f')}>
           Female
         </a>
       </p>
@@ -22,6 +88,8 @@ export const PeopleFilters = () => {
             type="search"
             className="input"
             placeholder="Search"
+            value={query}
+            onChange={handleQueryChange}
           />
 
           <span className="icon is-left">
@@ -35,53 +103,63 @@ export const PeopleFilters = () => {
           <div className="level-left">
             <a
               data-cy="century"
-              className="button mr-1"
-              href="#/people?centuries=16"
+              className={
+                isCenturySelected('16') ? 'button mr-1 is-info' : 'button mr-1'
+              }
+              onClick={() => handleOneCentury('16')}
             >
               16
             </a>
 
             <a
               data-cy="century"
-              className="button mr-1 is-info"
-              href="#/people?centuries=17"
+              className={
+                isCenturySelected('17') ? 'button mr-1 is-info' : 'button mr-1'
+              }
+              onClick={() => handleOneCentury('17')}
             >
               17
             </a>
 
             <a
               data-cy="century"
-              className="button mr-1 is-info"
-              href="#/people?centuries=18"
+              className={
+                isCenturySelected('18') ? 'button mr-1 is-info' : 'button mr-1'
+              }
+              onClick={() => handleOneCentury('18')}
             >
               18
             </a>
 
             <a
               data-cy="century"
-              className="button mr-1 is-info"
-              href="#/people?centuries=19"
+              className={
+                isCenturySelected('19') ? 'button mr-1 is-info' : 'button mr-1'
+              }
+              onClick={() => handleOneCentury('19')}
             >
               19
             </a>
 
             <a
               data-cy="century"
-              className="button mr-1"
-              href="#/people?centuries=20"
+              className={
+                isCenturySelected('20') ? 'button mr-1 is-info' : 'button mr-1'
+              }
+              onClick={() => handleOneCentury('20')}
             >
               20
             </a>
           </div>
 
           <div className="level-right ml-4">
-            <a
+            <button
               data-cy="centuryALL"
               className="button is-success is-outlined"
-              href="#/people"
+              onClick={handleAllCenturies}
             >
               All
-            </a>
+            </button>
           </div>
         </div>
       </div>
