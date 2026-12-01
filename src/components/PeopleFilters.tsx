@@ -53,18 +53,30 @@ export const PeopleFilters = () => {
     }
   };
 
+  const handleChangedSex = (sex: string) => {
+    const newSearchParams = new URLSearchParams(searchParams);
+
+    if (sex === 'm' || sex === 'f') {
+      newSearchParams.set('sex', sex);
+    } else {
+      newSearchParams.delete('sex');
+    }
+
+    setSearchParams(newSearchParams);
+  };
+
   return (
     <nav className="panel">
       <p className="panel-heading">Filters</p>
 
       <p className="panel-tabs" data-cy="SexFilter">
-        <a className="is-active" href="#/people">
+        <a className="is-active" onClick={() => handleChangedSex('')}>
           All
         </a>
-        <a className="" href="#/people?sex=m">
+        <a className="" onClick={() => handleChangedSex('m')}>
           Male
         </a>
-        <a className="" href="#/people?sex=f">
+        <a className="" onClick={() => handleChangedSex('f')}>
           Female
         </a>
       </p>
