@@ -1,16 +1,16 @@
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { useEffect, useState } from 'react';
-import { getSearchWith } from '../../utils/searchHelper';
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { getSearchWith } from "../../utils/searchHelper";
 
-const CENTURIES_FILTER = ['16', '17', '18', '19', '20'] as const;
-const SEX_FILTER = ['All', 'Male', 'Female'] as const;
+const CENTURIES_FILTER = ["16", "17", "18", "19", "20"] as const;
+const SEX_FILTER = ["All", "Male", "Female"] as const;
 
 export const PeopleFilters = () => {
   const [searchParams] = useSearchParams();
-  const sex: string = searchParams.get('sex') || '';
-  const urlQuery: string = searchParams.get('query') || '';
+  const sex: string = searchParams.get("sex") || "";
+  const urlQuery: string = searchParams.get("query") || "";
   const [query, setQuery] = useState(urlQuery);
-  const centuries: string[] = searchParams.getAll('centuries') || [];
+  const centuries: string[] = searchParams.getAll("centuries") || [];
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -24,8 +24,8 @@ export const PeopleFilters = () => {
 
     const timeout = window.setTimeout(() => {
       navigate({
-        pathname: '/people',
-        search: getSearchWith(searchParams, { query: query.trim() || null }),
+        pathname: "/people",
+        search: getSearchWith(searchParams, { query: query || null }),
       });
     }, 300);
 
@@ -41,22 +41,22 @@ export const PeopleFilters = () => {
       <p className="panel-heading">Filters</p>
 
       <p className="panel-tabs" data-cy="SexFilter">
-        {SEX_FILTER.map(item => (
+        {SEX_FILTER.map((item) => (
           <Link
             key={item}
             className={`${
-              item === 'All'
+              item === "All"
                 ? sex
-                  ? ''
-                  : 'is-active'
+                  ? ""
+                  : "is-active"
                 : sex === item[0].toLocaleLowerCase()
-                  ? 'is-active'
-                  : ''
+                  ? "is-active"
+                  : ""
             }`}
             to={{
-              pathname: '/people',
+              pathname: "/people",
               search: getSearchWith(searchParams, {
-                sex: item !== 'All' ? item[0].toLocaleLowerCase() : null,
+                sex: item !== "All" ? item[0].toLocaleLowerCase() : null,
               }),
             }}
           >
@@ -85,16 +85,16 @@ export const PeopleFilters = () => {
       <div className="panel-block">
         <div className="level is-flex-grow-1 is-mobile" data-cy="CenturyFilter">
           <div className="level-left">
-            {CENTURIES_FILTER.map(century => (
+            {CENTURIES_FILTER.map((century) => (
               <Link
                 key={century}
                 data-cy="century"
-                className={`button mr-1 ${centuries.includes(century) ? 'is-info' : ''}`}
+                className={`button mr-1 ${centuries.includes(century) ? "is-info" : ""}`}
                 to={{
-                  pathname: '/people',
+                  pathname: "/people",
                   search: getSearchWith(searchParams, {
                     centuries: centuries.includes(century)
-                      ? centuries.filter(c => c !== century)
+                      ? centuries.filter((c) => c !== century)
                       : [...centuries, century],
                   }),
                 }}
@@ -109,7 +109,7 @@ export const PeopleFilters = () => {
               data-cy="centuryALL"
               className="button is-success is-outlined"
               to={{
-                pathname: '/people',
+                pathname: "/people",
                 search: getSearchWith(searchParams, { centuries: [] }),
               }}
             >
@@ -123,8 +123,8 @@ export const PeopleFilters = () => {
         <Link
           className="button is-link is-outlined is-fullwidth"
           to={{
-            pathname: '/people',
-            search: '',
+            pathname: "/people",
+            search: "",
           }}
         >
           Reset all filters
