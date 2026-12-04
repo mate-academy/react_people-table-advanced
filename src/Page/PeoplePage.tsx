@@ -47,7 +47,7 @@ export const PeoplePage = () => {
             <>
               {!loading && people.length > 0 && (
                 <aside className="column is-7-tablet is-narrow-desktop">
-                  <PeopleFilters people={people} />
+                  <PeopleFilters />
                 </aside>
               )}
 

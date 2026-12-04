@@ -21,7 +21,7 @@ export function filterPeople(
   people: Person[],
   { sex, query, centuries }: FilterParams,
 ): Person[] {
-  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedQuery = query.toLowerCase();
 
   return people.filter(person => {
     if (sex && person.sex !== sex) {

@@ -1,17 +1,17 @@
 import classNames from 'classnames';
 import React from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Person } from '../types';
+// import { Person } from '../types';
 import { SearchLink } from './SearchLink';
 import { getSearchWith } from '../utils/searchHelper';
 
-type Props = {
-  people?: Person[];
-};
+// type Props = {
+//   people?: Person[];
+// };
 
 const CENTURIES = ['16', '17', '18', '19', '20'];
 
-export const PeopleFilters: React.FC<Props> = () => {
+export const PeopleFilters = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const currentSex = searchParams.get('sex');
