@@ -1,6 +1,6 @@
 import classNames from 'classnames';
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 type Props = {
   isHome: boolean;
@@ -8,6 +8,8 @@ type Props = {
 };
 
 export const Navbar: React.FC<Props> = ({ isHome, isPeoplePage }) => {
+  const location = useLocation();
+
   return (
     <nav
       data-cy="nav"
@@ -31,7 +33,10 @@ export const Navbar: React.FC<Props> = ({ isHome, isPeoplePage }) => {
             className={classNames('navbar-item', {
               'has-background-grey-lighter': isPeoplePage,
             })}
-            to="/people"
+            to={{
+              pathname: '/people',
+              search: location.search,
+            }}
           >
             People
           </Link>

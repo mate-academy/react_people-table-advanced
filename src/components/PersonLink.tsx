@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Person } from '../types';
 import classNames from 'classnames';
 
@@ -7,6 +7,8 @@ type Props = {
 };
 
 export const PersonLink = ({ person }: Props) => {
+  const location = useLocation();
+
   return (
     <Link
       className={classNames({ 'has-text-danger': person.sex === 'f' })}

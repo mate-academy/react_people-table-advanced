@@ -13,13 +13,13 @@ export const PeoplePage = () => {
   const [searchParams] = useSearchParams();
 
   const query = searchParams.get('query') || '';
-  const sort = searchParams.get('sort') || '';
-  const order = searchParams.get('order') || '';
+  const sort = searchParams.get('sort');
+  const order = searchParams.get('order');
   const normalizedQuery = query.toLowerCase();
   const centuries = searchParams.getAll('centuries');
   const sex = searchParams.get('sex');
 
-  const isAllCorrect = people.length === 0 && !hasError && !isLoading;
+  const isAllCorrect = people.length > 0 && !hasError && !isLoading;
 
   const visiblePeople = people.filter(person => {
     const isNameIncludes = person.name.toLowerCase().includes(normalizedQuery);
@@ -43,7 +43,7 @@ export const PeoplePage = () => {
   });
 
   const sortedPeople = [...visiblePeople].sort((person1, person2) => {
-    if (sort === 'name' && order === 'asc') {
+    if (sort === 'name' && order !== 'desc') {
       return person1.name.localeCompare(person2.name);
     }
 
@@ -51,7 +51,7 @@ export const PeoplePage = () => {
       return person2.name.localeCompare(person1.name);
     }
 
-    if (sort === 'sex' && order === 'asc') {
+    if (sort === 'sex' && order !== 'desc') {
       return person1.sex.localeCompare(person2.sex);
     }
 
@@ -59,7 +59,7 @@ export const PeoplePage = () => {
       return person2.sex.localeCompare(person1.sex);
     }
 
-    if (sort === 'born' && order === 'asc') {
+    if (sort === 'born' && order !== 'desc') {
       return person1.born - person2.born;
     }
 
@@ -67,7 +67,7 @@ export const PeoplePage = () => {
       return person2.born - person1.born;
     }
 
-    if (sort === 'died' && order === 'asc') {
+    if (sort === 'died' && order !== 'desc') {
       return person1.died - person2.died;
     }
 
@@ -113,13 +113,13 @@ export const PeoplePage = () => {
                 </p>
               )}
 
-              {isAllCorrect && (
+              {!isLoading && !hasError && people.length === 0 && (
                 <p data-cy="noPeopleMessage">
                   There are no people on the server
                 </p>
               )}
 
-              {people.length > 0 && isAllCorrect && (
+              {visiblePeople.length === 0 && isAllCorrect && (
                 <p>There are no people matching the current search criteria</p>
               )}
             </div>

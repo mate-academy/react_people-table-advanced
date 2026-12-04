@@ -21,8 +21,8 @@ export const PeopleTable: React.FC<Props> = ({ people }) => {
     setSearchParams(currentParams => {
       if (sort !== field) {
         currentParams.set('sort', field);
-        currentParams.set('order', 'asc');
-      } else if (order === 'asc') {
+        currentParams.delete('order');
+      } else if (order !== 'desc') {
         currentParams.set('order', 'desc');
       } else {
         currentParams.delete('sort');
@@ -48,7 +48,7 @@ export const PeopleTable: React.FC<Props> = ({ people }) => {
                   <i
                     className={classNames('fas', {
                       'fa-sort': sort !== 'name',
-                      'fa-sort-up': sort === 'name' && order === 'asc',
+                      'fa-sort-up': sort === 'name' && order !== 'desc',
                       'fa-sort-down': sort === 'name' && order === 'desc',
                     })}
                   />
@@ -65,7 +65,7 @@ export const PeopleTable: React.FC<Props> = ({ people }) => {
                   <i
                     className={classNames('fas', {
                       'fa-sort': sort !== 'sex',
-                      'fa-sort-up': sort === 'sex' && order === 'asc',
+                      'fa-sort-up': sort === 'sex' && order !== 'desc',
                       'fa-sort-down': sort === 'sex' && order === 'desc',
                     })}
                   />
@@ -82,7 +82,7 @@ export const PeopleTable: React.FC<Props> = ({ people }) => {
                   <i
                     className={classNames('fas', {
                       'fa-sort': sort !== 'born',
-                      'fa-sort-up': sort === 'born' && order === 'asc',
+                      'fa-sort-up': sort === 'born' && order !== 'desc',
                       'fa-sort-down': sort === 'born' && order === 'desc',
                     })}
                   />
@@ -99,7 +99,7 @@ export const PeopleTable: React.FC<Props> = ({ people }) => {
                   <i
                     className={classNames('fas', {
                       'fa-sort': sort !== 'died',
-                      'fa-sort-up': sort === 'died' && order === 'asc',
+                      'fa-sort-up': sort === 'died' && order !== 'desc',
                       'fa-sort-down': sort === 'died' && order === 'desc',
                     })}
                   />
