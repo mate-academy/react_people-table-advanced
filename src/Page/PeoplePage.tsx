@@ -45,9 +45,11 @@ export const PeoplePage = () => {
             </div>
           ) : (
             <>
-              <div className="column is-7-tablet is-narrow-desktop">
-                <PeopleFilters people={people} />
-              </div>
+              {!loading && people.length > 0 && (
+                <aside className="column is-7-tablet is-narrow-desktop">
+                  <PeopleFilters people={people} />
+                </aside>
+              )}
 
               <div className="column">
                 <div className="box table-container">

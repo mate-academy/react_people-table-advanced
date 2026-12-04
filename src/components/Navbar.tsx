@@ -1,9 +1,14 @@
-import { NavLink, useMatch } from 'react-router-dom';
+import { NavLink, useLocation, useMatch } from 'react-router-dom';
 import classNames from 'classnames';
 
 export const Navbar = () => {
   const matchHome = useMatch({ path: '/', end: true });
   const matchPeople = useMatch('/People/*');
+
+  const { search } = useLocation();
+  const isItemsPage = Boolean(useMatch('/people/*'));
+
+  const targetPath = isItemsPage && search ? `/people${search}` : '/people';
 
   return (
     <nav
@@ -24,7 +29,7 @@ export const Navbar = () => {
           </NavLink>
 
           <NavLink
-            to="/people"
+            to={targetPath}
             className={classNames('navbar-item', {
               'has-background-grey-lighter': matchPeople,
             })}

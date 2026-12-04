@@ -21,7 +21,7 @@ export const PeopleFilters: React.FC<Props> = () => {
   function handleQueryChange(event: React.ChangeEvent<HTMLInputElement>) {
     const value = event.target.value;
     const nextSearch = getSearchWith(searchParams, {
-      query: value.trim() ? value : null,
+      query: value ? value : null,
     });
 
     setSearchParams(new URLSearchParams(nextSearch));
