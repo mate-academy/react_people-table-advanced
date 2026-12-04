@@ -1,4 +1,13 @@
-export const Navbar = () => {
+import classNames from 'classnames';
+import React from 'react';
+import { Link } from 'react-router-dom';
+
+type Props = {
+  isHome: boolean;
+  isPeoplePage: boolean;
+};
+
+export const Navbar: React.FC<Props> = ({ isHome, isPeoplePage }) => {
   return (
     <nav
       data-cy="nav"
@@ -8,17 +17,24 @@ export const Navbar = () => {
     >
       <div className="container">
         <div className="navbar-brand">
-          <a className="navbar-item" href="#/">
+          <Link
+            className={classNames('navbar-item', {
+              'has-background-grey-lighter': isHome,
+            })}
+            to="/"
+          >
             Home
-          </a>
+          </Link>
 
-          <a
+          <Link
             aria-current="page"
-            className="navbar-item has-background-grey-lighter"
-            href="#/people"
+            className={classNames('navbar-item', {
+              'has-background-grey-lighter': isPeoplePage,
+            })}
+            to="/people"
           >
             People
-          </a>
+          </Link>
         </div>
       </div>
     </nav>
