@@ -14,9 +14,11 @@ export const PeopleFilters = () => {
       ? centuries.filter(value => value !== century)
       : [...centuries, century];
 
-    setSearchParams(getSearchWith(searchParams, {
-      centuries: nextCenturies,
-    }));
+    setSearchParams(
+      getSearchWith(searchParams, {
+        centuries: nextCenturies,
+      }),
+    );
   };
 
   return (
@@ -55,9 +57,11 @@ export const PeopleFilters = () => {
             onChange={event => {
               const value = event.target.value;
 
-              setSearchParams(getSearchWith(searchParams, {
-                query: value === '' ? null : value,
-              }));
+              setSearchParams(
+                getSearchWith(searchParams, {
+                  query: value === '' ? null : value,
+                }),
+              );
             }}
           />
 

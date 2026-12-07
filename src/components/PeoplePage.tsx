@@ -78,6 +78,7 @@ export const PeoplePage = () => {
   }, [peopleWithParents, searchParams]);
 
   const hasLoadedPeople = !isLoading && !hasError && people.length > 0;
+  const hasNoMatchingPeople = hasLoadedPeople && visiblePeople.length === 0;
 
   return (
     <>
@@ -105,12 +106,9 @@ export const PeoplePage = () => {
                 </p>
               )}
 
-              {!isLoading &&
-                !hasError &&
-                people.length > 0 &&
-                visiblePeople.length === 0 && (
-                  <p>There are no people matching the current search criteria</p>
-                )}
+              {hasNoMatchingPeople && (
+                <p>There are no people matching the current search criteria</p>
+              )}
 
               {hasLoadedPeople && visiblePeople.length > 0 && (
                 <PeopleTable people={visiblePeople} />

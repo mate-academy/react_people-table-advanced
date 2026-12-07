@@ -1,4 +1,4 @@
-import { Link, LinkProps, useSearchParams } from 'react-router-dom';
+import { Link, LinkProps, parsePath, useSearchParams } from 'react-router-dom';
 import { getSearchWith, SearchParams } from '../utils/searchHelper';
 
 /**
@@ -21,24 +21,20 @@ export const SearchLink: React.FC<Props> = ({
   ...props // all usual Link props like `className`, `style` and `id`
 }) => {
   const [searchParams] = useSearchParams();
+  const search = getSearchWith(searchParams, params);
+  let destination: LinkProps['to'];
+
+  if (typeof to === 'string') {
+    destination = { ...parsePath(to), search };
+  } else if (to) {
+    destination = { ...to, search };
+  } else {
+    destination = { search };
+  }
 
   return (
     <Link
-      to={
-        typeof to === 'string'
-          ? {
-              pathname: to,
-              search: getSearchWith(searchParams, params),
-            }
-          : typeof to === 'object'
-            ? {
-                ...to,
-                search: getSearchWith(searchParams, params),
-              }
-            : {
-                search: getSearchWith(searchParams, params),
-              }
-      }
+      to={destination}
       {...props} // copy all the other props
     >
       {children}
