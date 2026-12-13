@@ -104,7 +104,7 @@ export const PeoplePage = () => {
           (item1, item2) => item1[sort] - item2[sort],
         );
 
-        if (order) {
+        if (order === 'desc') {
           return result.reverse();
         }
 
@@ -114,7 +114,7 @@ export const PeoplePage = () => {
           item1[sort].localeCompare(item2[sort]),
         );
 
-        if (order) {
+        if (order === 'desc') {
           return result.reverse();
         }
 
