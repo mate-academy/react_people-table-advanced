@@ -29,15 +29,11 @@ export const PeoplePage = () => {
   const visiblePeople = people.filter(person => {
     const matchesSex = !sex || person.sex === sex;
 
-    const searchableText = [
-      person.name,
-      person.motherName || '',
-      person.fatherName || '',
-    ]
-      .join(' ')
-      .toLowerCase();
-
-    const matchesQuery = !query || searchableText.includes(query);
+    const matchesQuery =
+      !query ||
+      [person.name, person.motherName || '', person.fatherName || ''].some(
+        field => field.toLowerCase().includes(query),
+      );
 
     const personCentury = Math.ceil(person.born / 100).toString();
     const matchesCentury =
