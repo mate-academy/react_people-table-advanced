@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
 
 import { getPeople } from '../api';
 import { Person } from '../types/Person';
@@ -11,6 +12,8 @@ export const PeoplePage = () => {
   const [people, setPeople] = useState<Person[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+  const [searchParams] = useSearchParams();
+  const { slug } = useParams();
 
   useEffect(() => {
     getPeople()
@@ -18,6 +21,30 @@ export const PeoplePage = () => {
       .catch(() => setHasError(true))
       .finally(() => setIsLoading(false));
   }, []);
+
+  const sex = searchParams.get('sex');
+  const query = searchParams.get('query')?.toLowerCase().trim() || '';
+  const centuries = searchParams.getAll('centuries');
+
+  const visiblePeople = people.filter(person => {
+    const matchesSex = !sex || person.sex === sex;
+
+    const searchableText = [
+      person.name,
+      person.motherName || '',
+      person.fatherName || '',
+    ]
+      .join(' ')
+      .toLowerCase();
+
+    const matchesQuery = !query || searchableText.includes(query);
+
+    const personCentury = Math.ceil(person.born / 100).toString();
+    const matchesCentury =
+      centuries.length === 0 || centuries.includes(personCentury);
+
+    return matchesSex && matchesQuery && matchesCentury;
+  });
 
   return (
     <>
@@ -46,7 +73,18 @@ export const PeoplePage = () => {
               )}
 
               {!isLoading && !hasError && people.length > 0 && (
-                <PeopleTable people={people} />
+                <>
+                  {visiblePeople.length > 0 ? (
+                    <PeopleTable
+                      people={visiblePeople}
+                      selectedPersonSlug={slug}
+                    />
+                  ) : (
+                    <p data-cy="noPeopleMessage">
+                      There are no people matching the current search criteria
+                    </p>
+                  )}
+                </>
               )}
             </div>
           </div>

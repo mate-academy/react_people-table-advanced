@@ -1,17 +1,82 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Person } from '../types/Person';
+import { SearchLink } from './SearchLink';
 
 type Props = {
   people: Person[];
+  selectedPersonSlug?: string;
 };
 
-export const PeopleTable = ({ people }: Props) => {
+type SortField = 'name' | 'sex' | 'born' | 'died';
+
+const SORT_FIELDS: SortField[] = ['name', 'sex', 'born', 'died'];
+
+export const PeopleTable = ({ people, selectedPersonSlug }: Props) => {
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+
+  const sortField = searchParams.get('sort');
+  const sortOrder = searchParams.get('order');
 
   const getPersonLink = (slug: string) => ({
     pathname: `/people/${slug}`,
     search: location.search,
   });
+
+  const getSortParams = (field: SortField) => {
+    if (sortField !== field) {
+      return {
+        sort: field,
+        order: null,
+      };
+    }
+
+    if (sortOrder !== 'desc') {
+      return {
+        sort: field,
+        order: 'desc',
+      };
+    }
+
+    return {
+      sort: null,
+      order: null,
+    };
+  };
+
+  const sortedPeople = [...people].sort((personA, personB) => {
+    if (!SORT_FIELDS.includes(sortField as SortField)) {
+      return 0;
+    }
+
+    const field = sortField as SortField;
+    const valueA = personA[field];
+    const valueB = personB[field];
+
+    let comparison = 0;
+
+    if (typeof valueA === 'number' && typeof valueB === 'number') {
+      comparison = valueA - valueB;
+    } else {
+      comparison = String(valueA).localeCompare(String(valueB));
+    }
+
+    return sortOrder === 'desc' ? -comparison : comparison;
+  });
+
+  const renderSortHeader = (label: string, field: SortField) => {
+    const arrow =
+      sortField === field ? (sortOrder === 'desc' ? ' ↓' : ' ↑') : '';
+
+    return (
+      <th>
+        <SearchLink data-cy={`${field}Sort`} params={getSortParams(field)}>
+          {label}
+          {arrow}
+        </SearchLink>
+      </th>
+    );
+  };
 
   return (
     <table
@@ -20,55 +85,73 @@ export const PeopleTable = ({ people }: Props) => {
     >
       <thead>
         <tr>
-          <th>Name</th>
-          <th>Sex</th>
-          <th>Born</th>
-          <th>Died</th>
+          {renderSortHeader('Name', 'name')}
+          {renderSortHeader('Sex', 'sex')}
+          {renderSortHeader('Born', 'born')}
+          {renderSortHeader('Died', 'died')}
           <th>Mother</th>
           <th>Father</th>
         </tr>
       </thead>
 
       <tbody>
-        {people.map(person => (
-          <tr data-cy="person" key={person.slug}>
-            <td>
-              <Link
-                className={person.sex === 'f' ? 'has-text-danger' : ''}
-                to={getPersonLink(person.slug)}
-              >
-                {person.name}
-              </Link>
-            </td>
+        {sortedPeople.map(person => {
+          const mother = people.find(
+            candidate => candidate.name === person.motherName,
+          );
 
-            <td>{person.sex}</td>
-            <td>{person.born}</td>
-            <td>{person.died}</td>
+          const father = people.find(
+            candidate => candidate.name === person.fatherName,
+          );
 
-            <td>
-              {person.mother ? (
+          return (
+            <tr
+              data-cy="person"
+              key={person.slug}
+              className={
+                person.slug === selectedPersonSlug
+                  ? 'has-background-warning'
+                  : ''
+              }
+            >
+              <td>
                 <Link
-                  className="has-text-danger"
-                  to={getPersonLink(person.mother.slug)}
+                  className={person.sex === 'f' ? 'has-text-danger' : ''}
+                  to={getPersonLink(person.slug)}
                 >
-                  {person.mother.name}
+                  {person.name}
                 </Link>
-              ) : (
-                person.motherName || '-'
-              )}
-            </td>
+              </td>
 
-            <td>
-              {person.father ? (
-                <Link to={getPersonLink(person.father.slug)}>
-                  {person.father.name}
-                </Link>
-              ) : (
-                person.fatherName || '-'
-              )}
-            </td>
-          </tr>
-        ))}
+              <td>{person.sex}</td>
+              <td>{person.born}</td>
+              <td>{person.died}</td>
+
+              <td>
+                {mother ? (
+                  <Link
+                    className="has-text-danger"
+                    to={getPersonLink(mother.slug)}
+                  >
+                    {person.motherName}
+                  </Link>
+                ) : (
+                  person.motherName || '-'
+                )}
+              </td>
+
+              <td>
+                {father ? (
+                  <Link to={getPersonLink(father.slug)}>
+                    {person.fatherName}
+                  </Link>
+                ) : (
+                  person.fatherName || '-'
+                )}
+              </td>
+            </tr>
+          );
+        })}
       </tbody>
     </table>
   );

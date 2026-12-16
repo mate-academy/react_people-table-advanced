@@ -17,6 +17,8 @@ export const App = () => {
 
             <Route path="/home" element={<Navigate to="/" replace />} />
 
+            <Route path="/people/:slug" element={<PeoplePage />} />
+
             <Route path="/people" element={<PeoplePage />} />
 
             <Route
