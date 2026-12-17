@@ -1,33 +1,82 @@
-import { PeopleFilters } from './PeopleFilters';
-import { Loader } from './Loader';
-import { PeopleTable } from './PeopleTable';
+import { useEffect, useState } from 'react';
+import { getPeople } from '../api';
 
-export const PeoplePage = () => {
+import type { Person } from '../types/Person';
+import { PeopleTable } from './PeopleTable';
+import { Loader } from './Loader';
+import { PeopleFilters } from './PeopleFilters';
+import { useSearchParams } from 'react-router-dom';
+
+export function PeoplePage() {
+  const [people, setPeople] = useState<Person[] | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<boolean>(false);
+
+  const [searchParams] = useSearchParams();
+  const query = searchParams.get('query') ?? '';
+  const centuries = searchParams.getAll('centuries') ?? '';
+  const sex = searchParams.get('sex') ?? '';
+
+  const correctQuery = query.toLowerCase();
+
+  const filteredPeople = (people ?? []).filter(person => {
+    const queryMatch =
+      person.name.toLowerCase().includes(correctQuery) ||
+      (person.motherName?.toLowerCase().includes(correctQuery) ?? false) ||
+      (person.fatherName?.toLowerCase().includes(correctQuery) ?? false);
+
+    const sexMatch = sex === '' || person.sex === sex;
+    const bornMatch = String(Math.ceil(person.born / 100));
+    const centuryMatch =
+      centuries.length === 0 || centuries.includes(bornMatch);
+
+    return queryMatch && sexMatch && centuryMatch;
+  });
+
+  useEffect(() => {
+    setError(false);
+
+    getPeople()
+      .then(response => {
+        setPeople(response);
+      })
+      .catch(() => setError(true))
+      .finally(() => {
+        setIsLoading(false);
+      });
+  }, []);
+
+  useEffect(() => {
+    // console.log(people);
+  }, [people]);
+
   return (
     <>
       <h1 className="title">People Page</h1>
 
-      <div className="block">
-        <div className="columns is-desktop is-flex-direction-row-reverse">
-          <div className="column is-7-tablet is-narrow-desktop">
+      {isLoading && <Loader />}
+
+      {error && (
+        <p data-cy="peopleLoadingError" className="has-text-danger">
+          Something went wrong
+        </p>
+      )}
+
+      {people && people.length === 0 && (
+        <p data-cy="noPeopleMessage">There are no people on the server</p>
+      )}
+
+      {people && people.length > 0 && (
+        <div className="columns">
+          <div className="column is-8">
+            <PeopleTable people={filteredPeople} />
+          </div>
+
+          <div className="column is-4">
             <PeopleFilters />
           </div>
-
-          <div className="column">
-            <div className="box table-container">
-              <Loader />
-
-              <p data-cy="peopleLoadingError">Something went wrong</p>
-
-              <p data-cy="noPeopleMessage">There are no people on the server</p>
-
-              <p>There are no people matching the current search criteria</p>
-
-              <PeopleTable />
-            </div>
-          </div>
         </div>
-      </div>
+      )}
     </>
   );
-};
+}
