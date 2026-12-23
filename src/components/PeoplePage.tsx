@@ -14,8 +14,10 @@ export function PeoplePage() {
 
   const [searchParams] = useSearchParams();
   const query = searchParams.get('query') ?? '';
-  const centuries = searchParams.getAll('centuries') ?? '';
-  const sex = searchParams.get('sex') ?? '';
+  const centuries = searchParams.getAll('centuries');
+  const sex = searchParams.get('sex');
+  const sort = searchParams.get('sort');
+  const order = searchParams.get('order');
 
   const correctQuery = query.toLowerCase();
 
@@ -25,12 +27,36 @@ export function PeoplePage() {
       (person.motherName?.toLowerCase().includes(correctQuery) ?? false) ||
       (person.fatherName?.toLowerCase().includes(correctQuery) ?? false);
 
-    const sexMatch = sex === '' || person.sex === sex;
+    const sexMatch = sex === null || person.sex === sex;
     const bornMatch = String(Math.ceil(person.born / 100));
     const centuryMatch =
       centuries.length === 0 || centuries.includes(bornMatch);
 
     return queryMatch && sexMatch && centuryMatch;
+  });
+
+  const sortedPeople = [...filteredPeople].sort((a, b) => {
+    let result = 0;
+
+    switch (sort) {
+      case 'name':
+        result = a.name.localeCompare(b.name);
+        break;
+
+      case 'sex':
+        result = a.sex.localeCompare(b.sex);
+        break;
+
+      case 'born':
+        result = a.born - b.born;
+        break;
+
+      case 'died':
+        result = a.died - b.died;
+        break;
+    }
+
+    return order === 'desc' ? -result : result;
   });
 
   useEffect(() => {
@@ -45,10 +71,6 @@ export function PeoplePage() {
         setIsLoading(false);
       });
   }, []);
-
-  useEffect(() => {
-    // console.log(people);
-  }, [people]);
 
   return (
     <>
@@ -69,7 +91,11 @@ export function PeoplePage() {
       {people && people.length > 0 && (
         <div className="columns">
           <div className="column is-8">
-            <PeopleTable people={filteredPeople} />
+            {filteredPeople.length > 0 ? (
+              <PeopleTable people={sortedPeople} />
+            ) : (
+              <p>here are no people matching the current search criteria</p>
+            )}
           </div>
 
           <div className="column is-4">

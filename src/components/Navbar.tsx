@@ -1,7 +1,9 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import cn from 'classnames';
 
 export function Nav() {
+  const { search } = useLocation();
+
   return (
     <nav
       data-cy="nav"
@@ -28,7 +30,10 @@ export function Nav() {
                 'has-background-grey-lighter': isActive,
               })
             }
-            to="/people"
+            to={{
+              pathname: '/people',
+              search,
+            }}
           >
             People
           </NavLink>
