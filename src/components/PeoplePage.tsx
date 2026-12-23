@@ -16,9 +16,6 @@ export function PeoplePage() {
   const query = searchParams.get('query') ?? '';
   const centuries = searchParams.getAll('centuries');
   const sex = searchParams.get('sex');
-  const sort = searchParams.get('sort');
-  const order = searchParams.get('order');
-
   const correctQuery = query.toLowerCase();
 
   const filteredPeople = (people ?? []).filter(person => {
@@ -33,30 +30,6 @@ export function PeoplePage() {
       centuries.length === 0 || centuries.includes(bornMatch);
 
     return queryMatch && sexMatch && centuryMatch;
-  });
-
-  const sortedPeople = [...filteredPeople].sort((a, b) => {
-    let result = 0;
-
-    switch (sort) {
-      case 'name':
-        result = a.name.localeCompare(b.name);
-        break;
-
-      case 'sex':
-        result = a.sex.localeCompare(b.sex);
-        break;
-
-      case 'born':
-        result = a.born - b.born;
-        break;
-
-      case 'died':
-        result = a.died - b.died;
-        break;
-    }
-
-    return order === 'desc' ? -result : result;
   });
 
   useEffect(() => {
@@ -92,7 +65,7 @@ export function PeoplePage() {
         <div className="columns">
           <div className="column is-8">
             {filteredPeople.length > 0 ? (
-              <PeopleTable people={sortedPeople} />
+              <PeopleTable people={filteredPeople} />
             ) : (
               <p>here are no people matching the current search criteria</p>
             )}

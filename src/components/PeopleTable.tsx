@@ -33,6 +33,30 @@ export function PeopleTable({ people }: Props) {
     setSearchParams(params);
   };
 
+  const sortedPeople = [...(people ?? [])].sort((a, b) => {
+    let result = 0;
+
+    switch (sort) {
+      case 'name':
+        result = a.name.localeCompare(b.name);
+        break;
+
+      case 'sex':
+        result = a.sex.localeCompare(b.sex);
+        break;
+
+      case 'born':
+        result = a.born - b.born;
+        break;
+
+      case 'died':
+        result = a.died - b.died;
+        break;
+    }
+
+    return order === 'desc' ? -result : result;
+  });
+
   const getIcon = (field: string) => {
     if (sort !== field) {
       return 'fa-sort';
@@ -117,12 +141,12 @@ export function PeopleTable({ people }: Props) {
             </thead>
 
             <tbody>
-              {people?.map(person => {
-                const mother = people.find(
+              {sortedPeople?.map(person => {
+                const mother = sortedPeople.find(
                   familyMember => familyMember.name === person.motherName,
                 );
 
-                const father = people.find(
+                const father = sortedPeople.find(
                   familyMember => familyMember.name === person.fatherName,
                 );
 
