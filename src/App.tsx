@@ -1,5 +1,5 @@
 // import { PeoplePage } from './components/PeoplePage';
-import { Nav } from './components/Navbar';
+import { Nav } from './components/NavBar';
 import { Container } from './components/Container';
 import '@fortawesome/fontawesome-free/css/all.css';
 
