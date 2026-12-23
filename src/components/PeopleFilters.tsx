@@ -50,6 +50,8 @@ export const PeopleFilters = () => {
     setSearchParams('');
   };
 
+  /// reseting funtion
+
   return (
     <nav className="panel">
       <p className="panel-heading">Filters</p>
