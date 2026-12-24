@@ -10,7 +10,7 @@ import { PeopleFilters } from '../components/PeopleFilters';
 export const PeoplePage: React.FC = () => {
   const [people, setPeople] = useState<Person[] | []>([]);
 
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [isSuccessPeople, setIsSuccessPeople] = useState(false);
 
   useEffect(() => {

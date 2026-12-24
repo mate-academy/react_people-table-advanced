@@ -206,9 +206,11 @@ export const PeopleTableBody: React.FC<Props> = ({
   return (
     <tbody>
       <tr>
-        {isMatchFilter && (
-          <p>There are no people matching the current search criteria</p>
-        )}
+        <td>
+          {isMatchFilter && (
+            <p>There are no people matching the current search criteria</p>
+          )}
+        </td>
       </tr>
       {filteredPeople.map((person, index) => {
         const mother = people.find(
