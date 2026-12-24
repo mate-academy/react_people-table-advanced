@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 import { PeopleTableBody } from './PeopleTableBody';
 import { Person } from '../../types';
@@ -10,6 +10,12 @@ type Props = {
 };
 
 export const PeopleTable: React.FC<Props> = ({ people, isLoading }) => {
+  const [isMatchFilter, setIsMatchFilter] = useState(false);
+
+  const handleMatchFilter = (value: boolean) => {
+    setIsMatchFilter(value);
+  };
+
   return (
     <table
       data-cy="peopleTable"
@@ -17,8 +23,15 @@ export const PeopleTable: React.FC<Props> = ({ people, isLoading }) => {
     >
       {!isLoading && (
         <>
-          <PeopleTableHeader />
-          <PeopleTableBody people={people} />
+          {isMatchFilter && (
+            <p>There are no people matching the current search criteria</p>
+          )}
+          {!isMatchFilter && <PeopleTableHeader />}
+
+          <PeopleTableBody
+            people={people}
+            handleMatchFilter={handleMatchFilter}
+          />
         </>
       )}
     </table>

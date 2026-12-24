@@ -7,37 +7,49 @@ import { PersonLink } from '../PersonLink';
 
 type Props = {
   people: Person[];
+  handleMatchFilter: (value: boolean) => void;
 };
 
 type PersonNumberKey = 'born' | 'died';
 
-export const PeopleTableBody: React.FC<Props> = ({ people }) => {
+export const PeopleTableBody: React.FC<Props> = ({
+  people,
+  handleMatchFilter,
+}) => {
   const { slug } = useParams();
 
   const [searchParams] = useSearchParams();
-
-  const typeSort = searchParams.get('sort');
+  const typeSort = searchParams.get('sort') || '';
   const typeOrder = searchParams.get('order') || 'asc';
 
+  const filterBySex = searchParams.get('sex') || '';
+  const filterByQuery = searchParams.get('query') || '';
+
+  const filterByCenturies = searchParams.getAll('centuries') || [];
+
   const handleSortName = (sortBy: string): Person[] => {
+    const startValues = [...people];
+
     if (sortBy === 'asc') {
-      return [...people].sort((a: Person, b: Person) => {
+      return startValues.sort((a: Person, b: Person) => {
         return a.name.localeCompare(b.name);
       });
     } else if (sortBy === 'desc') {
-      return [...people].sort((a: Person, b: Person) => {
+      return startValues.sort((a: Person, b: Person) => {
         return b.name.localeCompare(a.name);
       });
     } else {
-      return [...people];
+      return startValues;
     }
   };
 
   const handleSortSex = (sortBy: string): Person[] => {
-    const filteredM = [...people].filter(
+    const startValues = [...people];
+
+    const filteredM = startValues.filter(
       filteredPerson => filteredPerson.sex === 'm',
     );
-    const filteredF = [...people].filter(
+    const filteredF = startValues.filter(
       filteredPerson => filteredPerson.sex === 'f',
     );
 
@@ -54,20 +66,77 @@ export const PeopleTableBody: React.FC<Props> = ({ people }) => {
     sortBy: string,
     property: PersonNumberKey,
   ): Person[] => {
+    const startValues = [...people];
+
     if (sortBy === 'asc') {
-      return [...people].sort(
+      return startValues.sort(
         (a: Person, b: Person) => a[property] - b[property],
       );
     } else if (sortBy === 'desc') {
-      return [...people].sort(
+      return startValues.sort(
         (a: Person, b: Person) => b[property] - a[property],
       );
+    } else {
+      return startValues;
+    }
+  };
+
+  const handleSearchNames = (sortedPeople: Person[]) => {
+    if (filterByQuery === '') {
+      return sortedPeople;
+    } else {
+      return sortedPeople.filter(person => person.name.includes(filterByQuery));
+    }
+  };
+
+  const handleFilterSex = (
+    sortBy: string,
+    sortedPeople: Person[],
+  ): Person[] => {
+    const startValues = handleSearchNames(sortedPeople);
+
+    if (sortBy === 'f') {
+      const filteredF = startValues.filter(
+        filteredPerson => filteredPerson.sex === 'f',
+      );
+
+      return filteredF;
+    } else if (sortBy === 'm') {
+      const filteredM = startValues.filter(
+        filteredPerson => filteredPerson.sex === 'm',
+      );
+
+      return filteredM;
     } else {
       return [...people];
     }
   };
 
-  const handleFilter = (): Person[] => {
+  const handleFilterCenturies = (sortedPeople: Person[]) => {
+    const startValues = handleSearchNames(sortedPeople);
+
+    const numberToCenturies = filterByCenturies.map(value => {
+      const startCentury = (+value - 1) * 100 + 1;
+      const endCentury = +value * 100;
+
+      return [startCentury, endCentury];
+    });
+
+    return startValues
+      .map(person => {
+        if (
+          numberToCenturies.some(
+            ([startCentury, endCentury]) =>
+              person.born >= startCentury && person.born < endCentury,
+          )
+        ) {
+          return person;
+        }
+      })
+      .filter(person => person !== undefined);
+  };
+
+  const handleSort = (): Person[] => {
     switch (typeSort) {
       case 'name':
         return handleSortName(typeOrder);
@@ -78,15 +147,40 @@ export const PeopleTableBody: React.FC<Props> = ({ people }) => {
       case 'died':
         return handleNumber(typeOrder, 'died');
       default:
-        return people;
+        return [...people];
     }
   };
 
-  const sortedPeople: Person[] = handleFilter();
+  const handleFilter = (sortedPeople: Person[]): Person[] => {
+    handleMatchFilter(false);
+    let copySortedPeople = [...sortedPeople];
+
+    if (filterBySex === 'f' || filterBySex === 'm') {
+      copySortedPeople = handleFilterSex(filterBySex, copySortedPeople);
+    }
+
+    if (filterByQuery !== '') {
+      copySortedPeople = handleSearchNames(copySortedPeople);
+    }
+
+    if (filterByCenturies.length > 0) {
+      copySortedPeople = handleFilterCenturies(copySortedPeople);
+    }
+
+    if (copySortedPeople.length === 0) {
+      handleMatchFilter(true);
+    }
+
+    return copySortedPeople;
+  };
+
+  const sortedPeople: Person[] = handleSort();
+
+  const filteredPeople: Person[] = handleFilter(sortedPeople);
 
   return (
     <tbody>
-      {sortedPeople.map((person, index) => {
+      {filteredPeople.map((person, index) => {
         const mother = people.find(
           personFind => personFind.name === person.motherName,
         );

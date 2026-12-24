@@ -54,9 +54,6 @@ export const PeoplePage: React.FC = () => {
                 </p>
               )}
 
-              {/* do state depend on filters table  */}
-              <p>There are no people matching the current search criteria</p>
-
               {people.length !== 0 && !isLoading && (
                 <PeopleTable people={people} isLoading={isLoading} />
               )}
