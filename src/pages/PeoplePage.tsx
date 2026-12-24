@@ -35,7 +35,7 @@ export const PeoplePage: React.FC = () => {
       <div className="block">
         <div className="columns is-desktop is-flex-direction-row-reverse">
           <div className="column is-7-tablet is-narrow-desktop">
-            {!isLoading && <PeopleFilters />}
+            {!isLoading && isSuccessPeople && <PeopleFilters />}
           </div>
 
           <div className="column">
@@ -48,13 +48,13 @@ export const PeoplePage: React.FC = () => {
                 </p>
               )}
 
-              {people.length === 0 && !isLoading && (
+              {people.length === 0 && !isLoading && isSuccessPeople && (
                 <p data-cy="noPeopleMessage">
                   There are no people on the server
                 </p>
               )}
 
-              {people.length !== 0 && !isLoading && (
+              {people.length !== 0 && !isLoading && isSuccessPeople && (
                 <PeopleTable people={people} isLoading={isLoading} />
               )}
             </div>

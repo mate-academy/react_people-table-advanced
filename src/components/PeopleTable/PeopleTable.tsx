@@ -23,13 +23,11 @@ export const PeopleTable: React.FC<Props> = ({ people, isLoading }) => {
     >
       {!isLoading && (
         <>
-          {isMatchFilter && (
-            <p>There are no people matching the current search criteria</p>
-          )}
           {!isMatchFilter && <PeopleTableHeader />}
 
           <PeopleTableBody
             people={people}
+            isMatchFilter={isMatchFilter}
             handleMatchFilter={handleMatchFilter}
           />
         </>

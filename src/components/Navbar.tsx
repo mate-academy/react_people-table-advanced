@@ -1,11 +1,13 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import cn from 'classnames';
 
 export const Navbar: React.FC = () => {
   const links = ['Home', 'People'];
 
   const { pathname } = useLocation();
+
+  const [searchParams] = useSearchParams();
 
   return (
     <nav
@@ -26,7 +28,10 @@ export const Navbar: React.FC = () => {
             return (
               <Link
                 key={index}
-                to={link === 'Home' ? '/' : `/${link.toLowerCase()}`}
+                to={{
+                  pathname: link === 'Home' ? '/' : `/${link.toLowerCase()}`,
+                  search: searchParams.toString(),
+                }}
                 className={cn('navbar-item', {
                   'has-background-grey-lighter':
                     isExactRoute || isNestedRoute || isHome,

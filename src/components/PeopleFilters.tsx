@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import cn from 'classnames';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getSearchWith } from '../utils/searchHelper';
@@ -9,9 +9,9 @@ export const PeopleFilters: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const centuries = [16, 17, 18, 19, 20];
-  const centuriesParams = searchParams.getAll('centuries') || -1;
+  const centuriesParams = searchParams.getAll('centuries');
 
-  const [queryLine, setQueryLine] = useState('');
+  const queryLine = searchParams.get('query') || '';
 
   const handleSexFilterLink = (sexFilter: string) => {
     switch (sexFilter) {
@@ -27,7 +27,6 @@ export const PeopleFilters: React.FC = () => {
   };
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setQueryLine(e.target.value);
     if (e.target.value.trim() === '') {
       const newSort = getSearchWith(searchParams, {
         query: null,
@@ -44,7 +43,7 @@ export const PeopleFilters: React.FC = () => {
   };
 
   const handleCenturies = (century: number) => {
-    if (centuriesParams.find(param => +param === century)) {
+    if (centuriesParams.includes(century.toString())) {
       return getSearchWith(searchParams, {
         centuries: [...centuriesParams.filter(param => +param !== century)],
       });
@@ -127,7 +126,12 @@ export const PeopleFilters: React.FC = () => {
               className={cn('button is-success', {
                 'is-outlined': centuriesParams.length > 0,
               })}
-              to="/people"
+              to={{
+                pathname: '/people',
+                search: getSearchWith(searchParams, {
+                  centuries: null,
+                }),
+              }}
             >
               All
             </Link>
@@ -146,9 +150,6 @@ export const PeopleFilters: React.FC = () => {
               sex: null,
               query: null,
             }),
-          }}
-          onClick={() => {
-            setQueryLine('');
           }}
         >
           Reset all filters

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import cn from 'classnames';
 import { useParams, useSearchParams } from 'react-router-dom';
 
@@ -7,6 +7,7 @@ import { PersonLink } from '../PersonLink';
 
 type Props = {
   people: Person[];
+  isMatchFilter: true | false;
   handleMatchFilter: (value: boolean) => void;
 };
 
@@ -14,6 +15,7 @@ type PersonNumberKey = 'born' | 'died';
 
 export const PeopleTableBody: React.FC<Props> = ({
   people,
+  isMatchFilter,
   handleMatchFilter,
 }) => {
   const { slug } = useParams();
@@ -32,11 +34,17 @@ export const PeopleTableBody: React.FC<Props> = ({
 
     if (sortBy === 'asc') {
       return startValues.sort((a: Person, b: Person) => {
-        return a.name.localeCompare(b.name);
+        const aName = a.name.toLowerCase();
+        const bName = b.name.toLowerCase();
+
+        return aName.localeCompare(bName);
       });
     } else if (sortBy === 'desc') {
       return startValues.sort((a: Person, b: Person) => {
-        return b.name.localeCompare(a.name);
+        const aName = a.name.toLowerCase();
+        const bName = b.name.toLowerCase();
+
+        return bName.localeCompare(aName);
       });
     } else {
       return startValues;
@@ -85,7 +93,25 @@ export const PeopleTableBody: React.FC<Props> = ({
     if (filterByQuery === '') {
       return sortedPeople;
     } else {
-      return sortedPeople.filter(person => person.name.includes(filterByQuery));
+      return sortedPeople.filter(person => {
+        const queryPersonName = person.name
+          .toLowerCase()
+          .includes(filterByQuery.toLowerCase());
+
+        const motherName = person?.motherName;
+        const fatherName = person?.fatherName;
+
+        const queryPersonMotherName = motherName
+          ? motherName.toLowerCase().includes(filterByQuery.toLowerCase())
+          : false;
+        const queryPersonFatherName = fatherName
+          ? fatherName.toLowerCase().includes(filterByQuery.toLowerCase())
+          : false;
+
+        return (
+          queryPersonName || queryPersonMotherName || queryPersonFatherName
+        );
+      });
     }
   };
 
@@ -93,16 +119,14 @@ export const PeopleTableBody: React.FC<Props> = ({
     sortBy: string,
     sortedPeople: Person[],
   ): Person[] => {
-    const startValues = handleSearchNames(sortedPeople);
-
     if (sortBy === 'f') {
-      const filteredF = startValues.filter(
+      const filteredF = sortedPeople.filter(
         filteredPerson => filteredPerson.sex === 'f',
       );
 
       return filteredF;
     } else if (sortBy === 'm') {
-      const filteredM = startValues.filter(
+      const filteredM = sortedPeople.filter(
         filteredPerson => filteredPerson.sex === 'm',
       );
 
@@ -113,8 +137,6 @@ export const PeopleTableBody: React.FC<Props> = ({
   };
 
   const handleFilterCenturies = (sortedPeople: Person[]) => {
-    const startValues = handleSearchNames(sortedPeople);
-
     const numberToCenturies = filterByCenturies.map(value => {
       const startCentury = (+value - 1) * 100 + 1;
       const endCentury = +value * 100;
@@ -122,12 +144,12 @@ export const PeopleTableBody: React.FC<Props> = ({
       return [startCentury, endCentury];
     });
 
-    return startValues
+    return sortedPeople
       .map(person => {
         if (
           numberToCenturies.some(
             ([startCentury, endCentury]) =>
-              person.born >= startCentury && person.born < endCentury,
+              person.born >= startCentury && person.born <= endCentury,
           )
         ) {
           return person;
@@ -152,7 +174,6 @@ export const PeopleTableBody: React.FC<Props> = ({
   };
 
   const handleFilter = (sortedPeople: Person[]): Person[] => {
-    handleMatchFilter(false);
     let copySortedPeople = [...sortedPeople];
 
     if (filterBySex === 'f' || filterBySex === 'm') {
@@ -167,10 +188,6 @@ export const PeopleTableBody: React.FC<Props> = ({
       copySortedPeople = handleFilterCenturies(copySortedPeople);
     }
 
-    if (copySortedPeople.length === 0) {
-      handleMatchFilter(true);
-    }
-
     return copySortedPeople;
   };
 
@@ -178,8 +195,21 @@ export const PeopleTableBody: React.FC<Props> = ({
 
   const filteredPeople: Person[] = handleFilter(sortedPeople);
 
+  useEffect(() => {
+    if (filteredPeople.length === 0) {
+      handleMatchFilter(true);
+    } else {
+      handleMatchFilter(false);
+    }
+  }, [filteredPeople.length, handleMatchFilter]);
+
   return (
     <tbody>
+      <tr>
+        {isMatchFilter && (
+          <p>There are no people matching the current search criteria</p>
+        )}
+      </tr>
       {filteredPeople.map((person, index) => {
         const mother = people.find(
           personFind => personFind.name === person.motherName,
